@@ -4,6 +4,10 @@ on:
   release:
     types: [published]
 
+permissions:
+  id-token: write  # IMPORTANT: this permission is mandatory for trusted publishing
+  issues: write  # auto issue permission, for Comfy CustomNode registry publishing state
+
 jobs:
   pypi-publish:
     name: Upload release to PyPI
@@ -11,8 +15,7 @@ jobs:
     environment:
       name: pypi
       url: https://pypi.org/p/silicon-alloy
-    permissions:
-      id-token: write  # IMPORTANT: this permission is mandatory for trusted publishing
+    if: ${{ github.repository_owner == 'hybridindie' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
