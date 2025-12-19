@@ -1,29 +1,28 @@
-name: Publish to PyPI
-
+name: Publish to Comfy registry
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "pyproject.toml"
+
+permissions:
+  issues: write
 
 jobs:
-  pypi-publish:
-    name: Upload release to PyPI
+  publish-node:
+    name: Publish Custom Node to registry
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/silicon-alloy
-    permissions:
-      id-token: write  # IMPORTANT: this permission is mandatory for trusted publishing
+    if: ${{ github.repository_owner == 'hybridindie' }}
     steps:
-      - name: Checkout
+      - name: Check out code
         uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
         with:
-          version: "latest"
-
-      - name: Build
-        run: uv build
-
-      - name: Publish package distributions to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+          submodules: true
+      - name: Publish Custom Node
+        uses: Comfy-Org/publish-node-action@v1
+        with:
+          ## Add your own personal access token to your Github Repository secrets and reference it here.
+          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
